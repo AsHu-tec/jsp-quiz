@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="刷题">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>刷题 · 复习题库</title>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#ffffff; --ink:#15171c; --sub:#6b7280; --line:#e6e8ec;
+    --brand:#4f46e5; --brand-soft:#eef0ff;
+    --ok:#0f9d58; --ok-soft:#e9f8f0; --bad:#d93025; --bad-soft:#fdecea;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1014; --card:#181b21; --ink:#e7e9ee; --sub:#98a0ad; --line:#282d36;
+      --brand:#8b93ff; --brand-soft:#1c2030;
+      --ok:#4ade80; --ok-soft:#12241a; --bad:#f87171; --bad-soft:#2a1616;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.72;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100dvh;
+  }
+  button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 16px 120px}
+  /* 本地文件方式打开时浏览器会禁用存档，给个提示条 */
+  .nosave{
+    padding:10px 16px;background:#fef3c7;color:#92400e;font-size:13px;line-height:1.5;
+    border-bottom:1px solid #fcd34d;text-align:center;
+  }
+
+  /* ---------- 通用 ---------- */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line)}
+  .muted{color:var(--sub)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:48px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;
+    border:1px solid var(--line);background:var(--card);transition:transform .08s, opacity .15s;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--brand);color:#fff;border-color:transparent}
+  .btn.soft{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+  .btn.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+  .btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:9px;font-weight:500}
+
+  /* ---------- 顶栏 ---------- */
+  .top{
+    position:sticky;top:0;z-index:20;background:rgba(244,245,247,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  @media (prefers-color-scheme: dark){ .top{background:rgba(14,16,20,.86)} }
+  .top-in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;min-height:54px}
+  .top-title{font-weight:700;font-size:15px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iconbtn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:var(--sub)}
+  .iconbtn:active{background:var(--line)}
+  .pbar{height:3px;background:var(--line);position:relative;overflow:hidden}
+  .pbar > i{position:absolute;inset:0 auto 0 0;background:var(--brand);transition:width .25s ease}
+
+  /* ---------- 首页 ---------- */
+  .hero{padding:26px 22px 22px}
+  .hero h1{margin:0 0 6px;font-size:23px;line-height:1.3;letter-spacing:-.01em}
+  .stats{display:flex;gap:10px;margin-top:18px}
+  .stat{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px;text-align:center}
+  .stat b{display:block;font-size:20px;line-height:1.3}
+  .stat span{font-size:12px;color:var(--sub)}
+  .sec-label{font-size:13px;font-weight:600;color:var(--sub);margin:22px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+    font-size:13.5px;color:var(--sub);
+  }
+  .chip.on{background:var(--brand);color:#fff;border-color:transparent;font-weight:600}
+  .starters{display:grid;gap:10px;margin-top:22px}
+  .hint{font-size:12.5px;color:var(--sub);margin-top:18px;text-align:center;line-height:1.7}
+
+  /* ---------- 题目 ---------- */
+  .qhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 2px 12px}
+  .badge{font-size:12px;padding:3px 9px;border-radius:7px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .badge.plain{background:var(--line);color:var(--sub);font-weight:500}
+  .qhead .spacer{flex:1}
+  .qbody{padding:20px 18px}
+  .stem{font-size:16.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;font-weight:500}
+  .code{
+    margin:14px 0 0;padding:13px 14px;background:var(--bg);border:1px solid var(--line);border-radius:11px;
+    font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre;color:var(--ink);tab-size:4;
+  }
+  .opts{display:grid;gap:10px;margin-top:18px}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;
+    padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);
+    font-size:15.4px;line-height:1.7;white-space:pre-wrap;transition:border-color .12s,background .12s;
+  }
+  .opt .k{
+    flex:0 0 26px;height:26px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--sub);margin-top:1px;
+  }
+  .opt .t{flex:1;min-width:0;word-break:break-word;font-family:inherit}
+  .opt:not(.locked):active{border-color:var(--brand);background:var(--brand-soft)}
+  .opt.right{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.right .k{background:var(--ok);color:#fff;border-color:transparent}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.wrong .k{background:var(--bad);color:#fff;border-color:transparent}
+  .opt.locked{cursor:default}
+
+  .fb{margin-top:16px;padding:11px 14px;border-radius:11px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .fb.ok{background:var(--ok-soft);color:var(--ok)}
+  .fb.bad{background:var(--bad-soft);color:var(--bad)}
+  .ansbox{margin-top:16px;border-radius:13px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+  .anshead{padding:9px 14px;font-size:12.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);letter-spacing:.02em}
+  .anstext{padding:14px;font-size:14.6px;line-height:1.85;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace}
+  .explain{margin-top:14px;padding:14px;border-radius:13px;border:1px dashed var(--line);font-size:14.6px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+  .explain .eh{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:8px;letter-spacing:.02em}
+  .selfcheck{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .selfcheck .btn{height:46px}
+
+  /* ---------- 底部导航 ---------- */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:25;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+  }
+  @media (prefers-color-scheme: dark){ .bar{background:rgba(24,27,33,.92)} }
+  .bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+  .bar .btn{flex:1;height:46px;font-size:14.5px;font-weight:600}
+  .bar .posbtn{flex:0 0 auto;min-width:88px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+
+  /* ---------- 题号面板 ---------- */
+  .mask{position:fixed;inset:0;z-index:40;background:rgba(10,12,16,.45);display:none;align-items:flex-end}
+  .mask.on{display:flex}
+  .sheet{
+    width:100%;max-width:760px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;
+    padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-height:72dvh;overflow:auto;
+    animation:up .22s ease;
+  }
+  @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 4px;font-size:15px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:9px;margin-top:16px}
+  .cell{height:44px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;display:grid;place-items:center}
+  .cell.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+  .cell.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+  .cell.cur{outline:2px solid var(--brand);outline-offset:1px}
+  .legend{display:flex;gap:16px;margin-top:16px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="top" id="top">
+  <div class="top-in">
+    <button class="iconbtn" data-act="home" aria-label="返回">‹</button>
+    <div class="top-title" id="topTitle">刷题</div>
+    <button class="iconbtn" data-act="reset" aria-label="重置">↺</button>
+  </div>
+  <div class="pbar"><i id="pbarFill" style="width:0%"></i></div>
+</div>
+
+<div class="wrap" id="screen"></div>
+<div class="bar" id="bar" style="display:none"><div class="bar-in" id="barIn"></div></div>
+<div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const DATA = {"meta":{"title":"JSP 复习题库","source":"JSP复习（答案已填入）.docx + 练习题补充.docx","note":"考试题型：选择 12×2 + 填空 20×1 + 简答 4×5 + 程序分析 14 + 程序设计 22。简答题按要点给分，答到点就够，不用背整段。"},"questions":[{"id":"q1","sec":"第1章 JSP初步","type":"choice","tag":"JSP 执行过程","stem":"下列关于 JSP 应用程序执行的描述正确的是（　）。","opts":[["A","JSP 页面在每次执行前都必须经过翻译和编译后生成 .class 文件。"],["B","JSP 页面需要下载到本地浏览器中执行。"],["C","JSP 页面的执行是在 JSP 容器中完成的，需要 JVM（Java 虚拟机）的支持。"],["D","JSP 页面只需要有 JVM（Java 虚拟机）就可以单独运行。"]],"ans":"C","why":"JSP 在服务器端的容器里执行，最终发给浏览器的是 HTML，所以要同时有 Web 容器和 JVM。\nA 错在\"每次\"：只有第一次请求才翻译、编译，之后直接调用已编译的 .class；\nB 错：浏览器只收到 HTML，不执行 JSP；\nD 错：光有 JVM 不够，还要 JSP 引擎和 Web 容器。"},{"id":"q2","sec":"第1章 JSP初步","type":"open","tag":"JSP 工作原理","stem":"简述 JSP 的工作原理。","ans":"浏览器请求 .jsp → 容器把 JSP 翻译成 Servlet 源文件 → 编译成 .class → 由 Servlet 引擎执行，动态生成 HTML 返回浏览器。\n首次请求才翻译编译，之后直接复用；JSP 被修改后需要重新编译。","note":"背这四个字：翻译 → 编译 → 执行 → 输出。"},{"id":"q3","sec":"第1章 JSP初步","type":"open","tag":"SimpleDateFormat","stem":"在 JSP 页面中获取当前系统时间，并指定显示格式。","ans":"<%@ page import=\"java.util.*,java.text.*\" %>\n<%\n    Date now = new Date();\n    SimpleDateFormat f = new SimpleDateFormat(\"yyyy-MM-dd HH:mm:ss\");\n    out.print(f.format(now));\n%>","note":"import 要写在 page 指令里；MM 是月、mm 是分，别写混。"},{"id":"q4","sec":"第1章 JSP初步","type":"choice","tag":"HTML 结构","stem":"HTML 页面中，定义浏览器标题的 &lt;Title&gt; 标记应该写在（　）标记中。","opts":[["A","<HTML></HTML>"],["B","<HEAD></HEAD>"],["C","<BODY></BODY>"],["D","<XML></XML>"]],"ans":"B","why":"<title> 属于文档头 <head>，显示在标签页/标题栏。<body> 里放的是页面上看得见的内容。"},{"id":"q5","sec":"第1章 JSP初步","type":"choice","tag":"HTML 标记","stem":"以下标记符中，没有对应结束标记的是（　）。","opts":[["A","<body>"],["B","<br>"],["C","<html>"],["D","<title>"]],"ans":"B","why":"<br> 是空元素（void element），没有结束标记，写成 <br> 或 <br/> 都行；其余三个都必须成对闭合。"},{"id":"q6","sec":"第1章 JSP初步","type":"choice","tag":"表单 form","stem":"在 HTML 中，&lt;form action=?&gt; 里 action 表示（　）。","opts":[["A","提交的方式"],["B","表单所用的脚本语言"],["C","提交的 URL 地址"],["D","表单的形式"]],"ans":"C","why":"action 管\"提交到哪\"（URL）；管\"怎么提交\"的是 method（get / post）。这两个别混。"},{"id":"q7","sec":"第1章 JSP初步","type":"choice","tag":"JavaScript 循环","stem":"下列 JavaScript 的循环开始语句中，正确的是（　）。","opts":[["A","for i=1 to 10"],["B","for(i=0;i<=10)"],["C","for(i<=10;i++)"],["D","for(i=0;i<=10;i++)"]],"ans":"D","why":"JS 的 for 必须三段齐全：初始化; 条件; 迭代。B 缺迭代，C 缺初始化，A 是 VB 的语法。"},{"id":"q8","sec":"第1章 JSP初步","type":"choice","tag":"三层体系结构","stem":"Web 应用程序使用的三层体系结构包括（　）。","opts":[["A","表示层、逻辑层和业务层"],["B","表示层、逻辑层和数据层"],["C","逻辑层、业务层和数据层"],["D","表示层、业务层和数据层"]],"ans":"B","why":"表示层（JSP/HTML 界面）+ 逻辑层（Servlet/JavaBean 业务）+ 数据层（JDBC/数据库）。\"业务层\"和\"逻辑层\"是同一个东西，不能并列，所以 A、C、D 都是拿同一个概念凑数。"},{"id":"q9","sec":"第2章 JSP语法","type":"choice","tag":"三种注释","stem":"下面（　）注释是 JSP 页面中的合法注释，并且能够在客户端的浏览器中通过查看页面源码看到注释内容。","opts":[["A","//这是一个注释"],["B","<%--这是一个注释--%>"],["C","<!--这是一个注释-->"],["D","/**这是一个注释*/"]],"ans":"C","why":"<!-- --> 是 HTML 注释，会原样发给浏览器，查看源码能看到。\n<%-- --%> 是 JSP 注释，翻译阶段就被删掉，客户端看不到；// 和 /**/ 是 Java 注释，只能在脚本段 <%= %> / <% %> 里用。"},{"id":"q10","sec":"第2章 JSP语法","type":"choice","tag":"指令元素","stem":"JSP 的编译指令标记通常是指（　）。","opts":[["A","Page 指令、Include 指令和 Taglib 指令"],["B","Page 指令、Include 指令和 Plugin 指令"],["C","Forward 指令、Include 指令和 Taglib 指令"],["D","Page 指令、Param 指令和 Taglib 指令"]],"ans":"A","why":"指令只有三个：page、include、taglib，写法 <%@ %>。\nforward、param 是动作元素 <jsp:forward>、<jsp:param>，不是指令——这是本题唯一的坑。"},{"id":"q11","sec":"第2章 JSP语法","type":"choice","tag":"getProperty","stem":"在 JSP 中使用 &lt;jsp:getProperty&gt; 标记时，不会出现的属性是（　）。","opts":[["A","name"],["B","property"],["C","value"],["D","以上皆不会出现"]],"ans":"C","why":"getProperty 只有两个属性：name（哪个 Bean）、property（哪个属性）。value 是 setProperty 用的（赋什么值），getProperty 里没有它。"},{"id":"q12","sec":"第2章 JSP语法","type":"choice","tag":"表达式","stem":"在 JSP 中，只有一行代码：&lt;%= \"A\" + \"B\" %&gt;，运行将输出（　）。","opts":[["A","A+B"],["B","AB"],["C","131"],["D","错误信息，因为表达式是错误的"]],"ans":"B","why":"两个都是字符串，+ 执行的是拼接，结果是 \"AB\"。要算 ASCII 码相加得写成 'A' + 'B' 这种字符型。"},{"id":"q13","sec":"第2章 JSP语法","type":"choice","tag":"getProperty","stem":"使用 &lt;jsp:getProperty&gt; 动作标记可以在 JSP 页面中得到 Bean 实例的属性值，并将其转换为什么类型的数据发送到客户端（　）。","opts":[["A","String"],["B","Double"],["C","Object"],["D","Classes"]],"ans":"A","why":"HTTP 响应本身就是一段文本，所有属性值最终都要转成 String 才能写出去——哪怕原属性是 int、float。"},{"id":"q14","sec":"第2章 JSP语法","type":"choice","tag":"脚本段不输出","stem":"给定 JSP 程序源码如下，该 JSP 运行后输出的结果是（　）。","code":"<html>\n  <% int count = 1; %> Count: <% ++count; %>\n</html>","opts":[["A","Count:1"],["B","Count:2"],["C","1:2"],["D","Count:"]],"ans":"D","why":"<% %> 是脚本段，只执行、不输出。count 确实加到了 2，但没有任何语句把它打印出来，页面上只有字面文本 \"Count:\"。要输出得用 <%= count %>。"},{"id":"q15","sec":"第2章 JSP语法","type":"choice","tag":"声明 vs 脚本段","stem":"给定以下 JSP 代码片段，有 2 个客户依次浏览该 JSP，且每个客户只浏览一次，第 2 个客户会看到浏览器显示（　）。","code":"<% int x = 1; %>\n<%! int x = 10; %>\nX = <%= ++x %>","opts":[["A","X = 1"],["B","X = 2"],["C","X = 10"],["D","X = 11"]],"ans":"B","why":"关键在\"谁遮蔽了谁\"。<% int x = 1; %> 声明的是 _jspService 方法里的局部变量，它遮蔽了 <%! %> 声明的成员变量 x，而 ++x 用的是这个局部变量。\n局部变量每次请求都重新初始化成 1，所以不管第几个客户，结果都是 2。\n（如果删掉脚本段那行，才轮到成员变量累加，那时第 1 个客户看到 11、第 2 个看到 12。）"},{"id":"q16","sec":"第2章 JSP语法","type":"choice","tag":"include 动作","stem":"某应用程序中有 2 个页面 index.jsp 和 test.jsp，如果以 http://localhost:8080/Test/index.jsp?name=wxy 发送请求，能够显示 index:wxy Test:wxy，则在程序空白处填写（　）语句可以实现。","code":"//index.jsp\n<%@page contentType=\"text/html\" pageEncoding=\"UTF-8\"%>\n<html><body>index:<%=request.getParameter(\"name\") %>\n   __________\n</body></html>\n\n//test.jsp\n<%@page contentType=\"text/html\" pageEncoding=\"UTF-8\"%>\n<html><body>\n   Test:<%=request.getParameter(\"name\") %>\n</body></html>","opts":[["A","<%@include page=\"test.jsp\" %>"],["B","<jsp:forward page=\"test.jsp\" />"],["C","<jsp:include page=\"test.jsp\" />"],["D","<% response.sendRedirect(\"test.jsp\"); %>"]],"ans":"C","why":"要\"index 先输出，再把 test 的内容插进来，然后继续本页\"，只有动态包含能做到。\nA 语法就错：include 指令用 file 属性，不是 page；\nB 转发走了就不回来了，本页后续内容不会执行，看不到 index:；\nD 重定向是浏览器重新发一次请求，name 参数丢失，只会显示 test.jsp 自己的内容。"},{"id":"q17","sec":"第2章 JSP语法","type":"choice","tag":"声明语句作用域","stem":"下列变量声明在（　）范围内有效。","code":"<%!\n    Date dateTime;\n    int countNum;\n%>","opts":[["A","从定义开始处有效，客户之间不共享"],["B","在整个页面内有效，客户之间不共享"],["C","在整个页面内有效，被多个客户共享"],["D","从定义开始处有效，被多个客户共享"]],"ans":"C","why":"<%! %> 声明的是 Servlet 类的成员变量：作为类的字段，整个类里都能访问，不受\"定义位置\"限制；而 Servlet 是单实例的，所以多个客户访问的是同一份对象，变量自然被共享。\n对照记忆：<% %> 里的局部变量，每次请求重新初始化，客户之间不共享。"},{"id":"q18","sec":"第2章 JSP语法","type":"choice","tag":"注释与表达式","stem":"给出下面语句，假设调用 A.b() 方法有效并返回字符串 \"test\"，下列选项中哪项为该 JSP 生成的 HTML？","code":"10. <%--X--%>\n11. <%=A.b()%>\n12. <!--<%=A.b()%>-->\n13. <!--Y-->","opts":[["A","<!--X-->test<!--<%=A.b()%>-->    <%--Y--%>"],["B","test"],["C","test<!--test--><!--Y-->"],["D","<%--X--%>test<!--<%=A.b()%>-->"]],"ans":"C","why":"四个标记逐个处理：\n<%--X--%> 是 JSP 注释，整段消失；\n<%=A.b()%> 输出 test；\n<!--<%=A.b()%>--> 看着像注释，但 HTML 注释对 JSP 引擎毫无意义——引擎照样执行里面的表达式，再连同 <!-- --> 一起发给浏览器，于是变成 <!--test-->；\n<!--Y--> 是纯文本，原样输出。拼接结果就是 C。"},{"id":"q19","sec":"第2章 JSP语法","type":"open","tag":"include 指令 vs 动作","stem":"简述 include 指令标识和 &lt;jsp:include&gt; 动作标识的差异。","ans":"① 语法：指令 <%@ include file=\"...\" %>，用 file；动作 <jsp:include page=\"...\" />，用 page。\n② 时机：指令在翻译阶段静态包含，源码合并后一起编译，只生成一个 Servlet；动作在运行阶段动态包含，各自编译。\n③ 参数：动作可用 <jsp:param> 传参，指令不能。\n④ 数据：指令合并后共享变量和作用域；动作相对独立，靠 request 域传数据。","note":"记六个字：静态合并 VS 动态调用。"},{"id":"q20","sec":"第4章 内置对象","type":"choice","tag":"application","stem":"如果用 JSP 开发一个多用户的聊天程序，不用数据库存储聊天记录，请问聊天记录最好存储在（　）中。","opts":[["A","request"],["B","page"],["C","session"],["D","application"]],"ans":"D","why":"聊天记录要所有人都能看到，只有 application 是整个应用共享一份。\nsession 是每个用户一份（别人看不到），request 和 page 活不过一次请求。"},{"id":"q21","sec":"第4章 内置对象","type":"choice","tag":"getAttribute 类型","stem":"以下代码能否编译通过，假如能编译通过，运行时得到什么输出结果（　）。","code":"<%\n    request.setAttribute(\"countNum\", new Integer(0));\n    Integer countNum = request.getAttribute(\"countNum \");\n%>\n<%= countNum %>","opts":[["A","编译不通过"],["B","可以编译运行，输出 0"],["C","编译通过，但运行时抛出 ClassCastException"],["D","可以编译通过，但运行无输出"]],"ans":"A","why":"getAttribute 的返回类型是 Object，直接赋给 Integer 必须强制转换，编译期就报 incompatible types。\n顺带注意：取值时写的是 \"countNum \"（多了一个空格），和存入的 \"countNum\" 不是同一个 key，就算强转了也只能拿到 null。"},{"id":"q22","sec":"第4章 内置对象","type":"choice","tag":"作用域范围","stem":"下面关于 JSP 作用域对象的说法错误的是（　）。","opts":[["A","request 对象可以得到请求中的参数"],["B","session 对象可以保存用户信息"],["C","application 对象可以被多个应用共享"],["D","作用域范围从小到大是 request、session、application"]],"ans":"C","why":"application 就是 ServletContext，是\"一个应用一个\"，只在本应用内共享，跨应用根本拿不到。A、B、D 的表述都对，D 的顺序 page → request → session → application 也正确。"},{"id":"q23","sec":"第4章 内置对象","type":"choice","tag":"useBean 语法","stem":"在 JSP 页面中，正确引入 JavaBean 的是（　）。（只选一项）","opts":[["A","<% jsp:useBean id =\"myBean\" scope =\"page\" class =\"pkg.MyBean\" %>"],["B","<jsp:useBean name =\"myBean\" scope =\"page\" class =\"pkg.MyBean\" >"],["C","<jsp:useBean id =\"myBean\" scope =\"page\" class =\"pkg.MyBean\" />"],["D","<jsp:useBean name =\"myBean\" scope =\"page\" class =\"pkg.MyBean\" />"]],"ans":"C","why":"两个考点：一是必须用 id 指定实例名，用 name 是错的（B、D 出局）；二是动作元素要写成标签，不能塞进 <% %> 里当脚本（A 出局）。\n另外要求自闭合或成对闭合，C 是唯一同时满足的。"},{"id":"q24","sec":"第4章 内置对象","type":"choice","tag":"useBean scope","stem":"在 J2EE 中，test.jsp 文件中有如下一行代码，要使 user 对象只能在使用 test.jsp 时使用，当加载新页面时就会将其销毁，下划线中应填入（　）。（选择一项）","code":"<jsp:useBean id=\"user\" scope=\"____\" type=\"com.UserBean\"/>","opts":[["A","page"],["B","request"],["C","session"],["D","application"]],"ans":"A","why":"作用域广度 page < request < session < application。\"离开本页就没了\"正是 page——它只在当前页面范围内有效，页面一换就销毁。"},{"id":"q25","sec":"第4章 内置对象","type":"open","tag":"九个内置对象","stem":"填空：JSP 中有 9 个内置对象，其中表示异常的是（　）；只有唯一对象、在应用程序范围内共享数据的是（　）；用于向浏览器输出数据的是（　）。","ans":"exception ； application ； out","note":"三个高频填空，写英文名就行：exception / application / out。application 的关键词是\"唯一、全应用共享\"。"},{"id":"q26","sec":"第4章 内置对象","type":"open","tag":"九个内置对象","stem":"简述 JSP 的内置对象及其作用。","ans":"1. request —— 请求信息（取参数、请求头、Cookie，做转发）\n2. response —— 响应（输出、重定向、设响应头）\n3. session —— 会话，保存单个用户跨请求的状态\n4. application —— 全应用共享\n5. out —— 向客户端输出\n6. page —— 当前 JSP 页面本身（相当于 this）\n7. pageContext —— 页面上下文，能取到其他内置对象\n8. config —— 取 Servlet 初始化参数\n9. exception —— 异常信息（仅 isErrorPage=\"true\" 可用）","note":"口诀：请求响应会话全局，输出页面上下文，配置异常九个齐。"},{"id":"q27","sec":"第4章 内置对象","type":"open","tag":"转发 vs 重定向","stem":"JSP 中两种跳转方式分别是什么，有什么区别？","ans":"两种：转发 <jsp:forward page=\"...\"/> 与重定向 response.sendRedirect(\"...\")。\n① 转发在服务器端完成，地址栏不变，同一次请求，request 域数据可共享；\n② 重定向由客户端重新发请求，地址栏改变，两次请求，request 数据不保留；\n③ 转发只能跳本应用内资源，重定向可跳任意 URL；\n④ 转发更快。","note":"四句对应四个给分点：谁发起 / 地址栏 / 几次请求 / 能不能跨站。再加一句\"登录成功用重定向防重复提交\"就是满分答案。"},{"id":"q28","sec":"第6章 JDBC","type":"choice","tag":"DriverManager","stem":"在使用 JDBC 连接数据库时，下列有关 DriverManager 类的描述错误的是（　）。","opts":[["A","用于建立应用程序与数据库之间的连接。"],["B","用来加载并管理数据库驱动程序。"],["C","用于控制事务的提交方式。"],["D","其成员方法均为静态方法，所以可以直接通过类名调用。"]],"ans":"C","why":"事务由 Connection 管：conn.setAutoCommit(false) / conn.commit() / conn.rollback()，跟 DriverManager 没关系。DriverManager 只干两件事：加载管理驱动、给出连接。"},{"id":"q29","sec":"第6章 JDBC","type":"choice","tag":"PreparedStatement","stem":"给出了如下的查询条件字符串 String condition=\"insert book values(?,?,?,?,?)\"，下列哪个接口适合执行该 SQL 查询（　）。","opts":[["A","Statement"],["B","PrepareStatement"],["C","CallableStatement"],["D","不确定"]],"ans":"B","why":"看到 ? 占位符就选 PreparedStatement：只有它能预编译并 setXxx 逐个赋值。Statement 处理不了 ?；CallableStatement 是调存储过程用的。"},{"id":"q30","sec":"第6章 JDBC","type":"open","tag":"JDBC 接口","stem":"填空：JDBC 操作 SQL 语句的接口有（　）、（　）、（　）和（　）。","ans":"Statement 、 PreparedStatement 、 CallableStatement 、 ResultSet","note":"前三个是\"执行语句\"的接口（能力递增），ResultSet 是\"接收结果\"的。四个都要写出来才给满。"},{"id":"q31","sec":"第6章 JDBC","type":"open","tag":"executeQuery","stem":"填空：executeQuery() 方法用来执行一个产生单个结果集的（　）语句，它只有一个（　）对象的参数，即（　），它返回一个（　）类的对象。","ans":"查询 ； String ； SQL 的 select 语句 ； ResultSet","note":"对比记忆：executeUpdate() 执行增删改，返回 int（影响行数）；executeQuery() 执行查询，返回 ResultSet。"},{"id":"q32","sec":"第6章 JDBC","type":"open","tag":"JDBC 六步","stem":"简述 JDBC 连接数据库的步骤。","ans":"① 加载/注册驱动；\n② 获取数据库连接 Connection；\n③ 创建 SQL 语句对象 Statement / PreparedStatement；\n④ 执行 SQL 语句；\n⑤ 处理执行结果 ResultSet；\n⑥ 释放资源。","note":"六步必背。补一句\"按 ResultSet → Statement → Connection 逆序关闭\"，是加分点。"},{"id":"q33","sec":"第6章 JDBC","type":"open","tag":"连接池","stem":"简述数据库连接池的工作原理。","ans":"预先建立并维护一组数据库连接放入池中；\n应用需要连接时从池中取空闲连接使用，用完归还池中而不是真正关闭；\n通过复用连接减少频繁创建/关闭的开销，提升性能，并可控制最大连接数等参数。","note":"三句话：预建、借用归还、复用省开销。\"用完不是关闭而是还回去\"是本题关键词。"},{"id":"q34","sec":"第7章 JavaBean","type":"choice","tag":"synchronized","stem":"当一个客户线程执行某个方法时，其他客户必须等待，直到这个客户线程调用执行完毕该方法后，其他客户线程才能执行，这样的方法在定义时必须使用关键字（　）。","opts":[["A","public"],["B","static"],["C","synchronized"],["D","private"]],"ans":"C","why":"synchronized 就是同步锁，保证同一时刻只有一个线程能进方法。public/private 是访问权限，static 表示类级成员，都不管并发。这也解释了什么 Servlet 里用实例变量会出错。"},{"id":"q35","sec":"第7章 JavaBean","type":"open","tag":"JavaBean 设计","stem":"根据下列表设计一个 JavaBean。表名：users（name varchar(50)、salary float、password varchar(50)、age int）","ans":"public class Users {\n    private String name;\n    private float salary;\n    private String password;\n    private int age;\n\n    public Users() {}          // 必须有公共无参构造\n\n    public String getName() { return name; }\n    public void setName(String name) { this.name = name; }\n    // 其余 salary / password / age 各一对 getter、setter，写法同上\n}\n\n三要素：public 类 + 公共无参构造 + 私有属性配 getter/setter。属性名与表字段同名。","note":"考场上时间紧，四条属性和一对 getter/setter 写全，其余写\"同上\"也行——但\"无参构造\"那一行千万别漏，这是 JavaBean 的硬性要求。"},{"id":"q36","sec":"第8章 Servlet","type":"choice","tag":"生命周期顺序","stem":"Servlet 的生命周期由一系列事件组成，把这些事件按照先后顺序排序，以下正确的是（　）。（选择一项）","opts":[["A","加载类，实例化，请求处理，初始化，销毁"],["B","加载类，实例化，初始化，请求处理，销毁"],["C","实例化，加载类，初始化，请求处理，销毁"],["D","加载类，初始化，实例化，请求处理，销毁"]],"ans":"B","why":"顺序是：加载类 → 实例化（构造）→ 初始化（init）→ 请求处理（service）→ 销毁（destroy）。\n必须先有对象才能 init，所以\"初始化\"不可能排在\"实例化\"前面——C、D 就死在这。"},{"id":"q37","sec":"第8章 Servlet","type":"choice","tag":"doGet/doPost","stem":"Servlet 开发人员在扩展 HttpServlet 时如何处理 HttpServlet 的 service() 方法？（　）","opts":[["A","必须覆盖 service() 方法"],["B","从 doGet() 或 doPost() 方法调用 service() 方法"],["C","从 init() 调用 service() 方法"],["D","至少覆盖一个 doXXX() 方法，如 doPost() 方法"]],"ans":"D","why":"HttpServlet 已经把 service() 写好了，它按请求方式自动分派到 doGet / doPost。所以开发者只需要覆盖用得到的 doXXX，不用碰 service。"},{"id":"q38","sec":"第8章 Servlet","type":"choice","tag":"web.xml 映射","stem":"下列哪段代码能把 servlet：com.example.web.BeerSelect 正确映射到 URL：/SelectBeer.do（　）。","opts":[["A","<servlet-map>\n<servlet-class>com.example.web.BeerSelect</servlet-class>\n<url-pattern>/SelectBeer.do</url-pattern>\n<servlet-map>"],["B","<servlet>\n<servlet-mapping>\n<servlet-class>com.example.web.BeerSelect</servlet-class>\n<url-pattern>/SelectBeer.do</url-pattern>\n</servlet-mapping>\n</servlet>"],["C","<servlet-mapping>\n<servlet-name>com.example.web.BeerSelect</servlet-name>\n<url-pattern>/SelectBeer.do</url-pattern>\n</servlet-mapping>"],["D","<servlet>\n<servlet-name>BeerServlet</servlet-name>\n<servlet-class>com.example.web.BeerSelect</servlet-class>\n</servlet>\n<servlet-mapping>\n<servlet-name>BeerServlet</servlet-name>\n<url-pattern>/SelectBeer.do</url-pattern>\n</servlet-mapping>"]],"ans":"D","why":"web.xml 的规矩：<servlet> 里用 servlet-name + servlet-class 定义，<servlet-mapping> 里用 servlet-name + url-pattern 指向 URL，两边靠 servlet-name 对上号。\nA 标签名就写错（servlet-map）；B 把 mapping 套进 servlet 里，结构错；C 只有 mapping，没有 <servlet> 定义，servlet-name 无出处。只有 D 完整。"},{"id":"q39","sec":"第8章 Servlet","type":"choice","tag":"load-on-startup","stem":"在应用程序 MyApp 的 web.xml 中声明了以下 servlet，以下说法正确的是（　）。","code":"<servlet>\n    <servlet-name>MyServlet</servlet-name>\n    <servlet-class>com.abc.servlet.MyServlet</servlet-class>\n    <load-on-startup>1</load-on-startup>\n</servlet>\n<servlet-mapping>\n    <servlet-name>MyServlet</servlet-name>\n    <url-pattern>/*</url-pattern>\n</servlet-mapping>","opts":[["A","该 Servlet 类编译后放在 /META-INF 中"],["B","请求该 Servlet 的 URL 必须是 http://localhost:8080/MyApp/MyServlet"],["C","该 Servlet 在应用程序启动时自动被加载和实例化"],["D","该 Servlet 只能响应 GET 请求"]],"ans":"C","why":"<load-on-startup>1</load-on-startup> 的意思就是：容器启动时就加载并实例化，而不是等第一次请求。数字越小越先启动。\nA 错：class 放 /WEB-INF/classes（打 jar 则放 /WEB-INF/lib），不是 META-INF；\nB 错：url-pattern 是 /*，任意路径都能进；\nD 错：service 会分派给 doGet 或 doPost，两种都支持。"},{"id":"q40","sec":"第8章 Servlet","type":"choice","tag":"过滤器","stem":"下面关于 Servlet 过滤器的描述中正确的是（　）。","opts":[["A","Servlet 过滤器本身不能产生请求和响应"],["B","Servlet 过滤器默认就可以拦截所有的请求，不需要进行配置"],["C","Servlet 过滤器每次拦截请求时，都需要调用其 init 方法进行初始化工作"],["D","Servlet 过滤器可以自动将请求传递给后面的过滤器或请求目标，编程时无需撰写传递请求的语句"]],"ans":"A","why":"过滤器只能在请求/响应上加加工（改编码、做鉴权、记日志），不能凭空造出请求或响应。\nB 错：必须 web.xml 或 @WebFilter 配置拦截规则；\nC 错：init 只在初始化时调用一次；\nD 错：必须自己写 chain.doFilter(request, response)，不写就断链。"},{"id":"q41","sec":"第8章 Servlet","type":"choice","tag":"监听器","stem":"关于 Servlet 监听器的描述中错误的是（　）。","opts":[["A","当 Web 应用程序中某些状态发生改变时，Servlet 容器会产生相应的事件"],["B","Servlet 容器根据 web.xml 的配置，选择适当的 Servlet 监听器响应事件"],["C","Servlet 监听器可以响应用户在浏览器中进行的操作"],["D","Servlet 监听器可以响应 application、session、request 对象的 Attribute 的变化"]],"ans":"C","why":"监听器监听的是容器内部对象的生命周期和属性变化（application / session / request 的创建、销毁、setAttribute 等），而浏览器里的点击、输入属于前端事件，要用 JavaScript 处理，监听器收不到。"},{"id":"q42","sec":"第8章 Servlet","type":"open","tag":"生命周期","stem":"简述 Servlet 的生命周期。","ans":"加载类 → 实例化（构造方法）→ 初始化（init，只一次）→ 请求处理（service，按请求方式分派 doGet/doPost，可多次）→ 销毁（destroy，只一次）。","note":"一句加分：Servlet 是单实例多线程，别用实例变量存请求相关的数据，否则并发会串。"},{"id":"q43","sec":"第8章 Servlet","type":"choice","tag":"输出流","stem":"给定一个 Servlet 的代码片段如下，运行该 Servlet 时输出 hi kitty!，则应在此 Servlet 下划线处填充如下代码（　）。（选项一项）","code":"public void doGet(HttpServletRequest request, HttpServletResponse response)\n        throws ServletException, IOException {\n    ______\n    out.println(\"hi kitty!\");\n    out.close();\n}","opts":[["A","PrintWriter out = response.getWriter();"],["B","PrintWriter out = request.getWriter();"],["C","OutputStream out = response.getOutputStream();"],["D","OutputStream out = request.getWriter();"]],"ans":"A","why":"两处判断：输出流一定从 response 拿（request 没有 getWriter / getOutputStream），B、D 出局；要 println 输出字符用 PrintWriter，所以选 A，C 的 OutputStream 只能写字节。"},{"id":"q44","sec":"第8章 Servlet","type":"open","tag":"购物车 / session","stem":"通过 Servlet 技术实现一个简单的购物车功能，写出核心代码，实现：获取表单上选中的商品，并将选中的商品编号、选择商品的总数存储到 session 中。","ans":"String[] ids = request.getParameterValues(\"goods\");   // 同名多选框 → 数组\nHttpSession session = request.getSession();\nsession.setAttribute(\"cart\", ids);\nsession.setAttribute(\"count\", ids == null ? 0 : ids.length);","note":"两个考点：多个同名参数必须用 getParameterValues（单个才用 getParameter）；session 里可以存任意 Object，不用转成字符串。"},{"id":"p1","sec":"程序题演练","type":"open","tag":"程序分析 / JavaBean","stem":"阅读下列程序，说明该程序的功能。","code":"//文件 reg.jsp\n<%@ page language=\"java\" import=\"java.util.*\" pageEncoding=\"UTF-8\"%>\n<html><head><title>注册</title></head><body>\n<form action=\"userInfo.jsp\" method=\"post\" name=\"form\">\n    <label>帐号：</label> <input type=\"text\" name=\"username\"><br>\n    <label>密码：</label> <input type=\"password\" name=\"password\"><br>\n    <label>邮箱：</label> <input type=\"text\" name=\"email\"><br>\n    <button type=\"submit\">立即注册</button>\n</form>\n</body></html>\n\n//文件 userInfo.jsp\n<%@ page language=\"java\" import=\"java.util.*\" pageEncoding=\"UTF-8\"%>\n<% request.setCharacterEncoding(\"utf-8\"); %>\n<jsp:useBean id=\"myUser\" class=\"com.User\" scope=\"request\"></jsp:useBean>\n<jsp:setProperty name=\"myUser\" />\n<html><head><title>注册成功</title></head>\n<body>\n<h1>用户名：<%= new String(request.getParameter(\"username\")) %></h1>\n用户名：<jsp:getProperty name=\"myUser\" property=\"username\"/><br>\n邮箱：<jsp:getProperty name=\"myUser\" property=\"email\"/><br>\n</body></html>\n\n//文件 User.java\npackage com;\npublic class User {\n    private String username;\n    private String password;\n    private String email;\n    …略 setter / getter\n}","ans":"功能：一个\"表单提交 + JavaBean 封装 + 回显\"的注册演示。\n流程：reg.jsp 用 POST 收集帐号/密码/邮箱 → userInfo.jsp 设 UTF-8 编码 → <jsp:useBean> 在 request 作用域建 User 对象 → <jsp:setProperty> 把同名请求参数赋给 Bean → 再用 getParameter 和 <jsp:getProperty> 把用户名、邮箱输出。\n三处问题：<jsp:setProperty> 缺 property，应写 property=\"*\"；<jsp:getProperty> 必须同时有 name 和 property，第一处缺 name；注册信息没有写入数据库。","note":"答题模板：一句话概括 → 按\"表单 → 参数 → Bean → 输出\"拆流程 → 补一句问题或局限。"},{"id":"p2","sec":"程序题演练","type":"open","tag":"程序设计 / 结构图","stem":"登陆实验（JDBC 实验）：（1）画出该实验的代码结构图。","ans":"login.jsp（表单：username / password）\n        │ POST\n        ▼\nLoginServlet（或 login_check.jsp）\n        │ 1. setCharacterEncoding(\"utf-8\")\n        │ 2. 取参数 + 非空校验\n        ▼\nUserDao.checkLogin(name, pass)   ← JDBC 层\n        │ Connection → PreparedStatement → ResultSet\n        ▼\n     MySQL：users 表\n        │\n   ┌────┴─────┐\n  成功         失败\n  session.setAttribute(\"loginUser\", u)     sendRedirect(\"login_fail.jsp\")\n  forward 到 index.jsp\n\n文件清单：login.jsp、LoginServlet、UserDao、DBUtil、User、index.jsp、login_fail.jsp。","note":"分层 + 流向。别画成\"一个 jsp 直接连数据库\"，那样结构分全扣。"},{"id":"p3","sec":"程序题演练","type":"open","tag":"程序设计 / 登录校验","stem":"登陆实验（JDBC 实验）：（2）如何验证用户名和密码，验证成功保存到 session 并转发，否则重定向。要求：当用户输入的用户名在数据库中不存在时不会出现异常，并重定向到登陆失败页面。","ans":"思路：用 PreparedStatement 把用户名和密码一起当条件查，用 rs.next() 判断\"查到没有\"，根本没记录时不会去取值，自然不会异常。\n\nps = conn.prepareStatement(\n    \"select id,username,password from users where username=? and password=?\");\nps.setString(1, name);\nps.setString(2, pass);\nrs = ps.executeQuery();\nif (rs.next()) {            // 关键：先判有无记录\n    u = new User(rs.getInt(\"id\"), rs.getString(\"username\"));\n}\n\nif (u != null) {\n    session.setAttribute(\"loginUser\", u);\n    request.getRequestDispatcher(\"index.jsp\").forward(request, response);\n} else {\n    response.sendRedirect(\"login_fail.jsp\");\n}","note":"两个采分点一句话记牢：PreparedStatement 防注入 + rs.next() 判空防异常。另外注意 response 没有 forward 方法。"}]};
+const QS = DATA.questions;
+const MAP = {};
+QS.forEach(q => MAP[q.id] = q);
+const SECS = [];
+QS.forEach(q => { if (SECS.indexOf(q.sec) < 0) SECS.push(q.sec); });
+const LSKEY = 'quiz-trainer-v2';
+
+function blankState(){
+  return { started:false, mode:'all', sec:'ALL', order:'seq', list:[], pos:0, picked:{}, shown:{}, rec:{} };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LSKEY);
+    if(raw){ const o = JSON.parse(raw); if(o && raw.length > 2){ return Object.assign(blankState(), o); } }
+  }catch(e){}
+  return blankState();
+}
+let S = loadState();
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(S)); }catch(e){} }
+
+/* 有些浏览器（如安卓上以本地文件方式打开）禁用本地存档，探一下并提示，免得用户以为进度丢了 */
+const STORE_OK = (function(){
+  try{ localStorage.setItem(LSKEY + '__probe', '1'); localStorage.removeItem(LSKEY + '__probe'); return true; }
+  catch(e){ return false; }
+})();
+if(!STORE_OK){
+  const bar = document.createElement('div');
+  bar.className = 'nosave';
+  bar.textContent = '这个浏览器不允许本地存档，本次答题记录不会保存。想留下记录请用电脑上的服务器地址打开。';
+  document.body.insertBefore(bar, document.body.firstChild);
+}
+
+/* ---------- 小工具 ---------- */
+const esc = s => String(s === undefined || s === null ? '' : s)
+  .replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isWrong = id => S.rec[id] && S.rec[id].ok === false;
+const isDone  = id => !!S.rec[id];
+/* 章节名去掉编号前缀：「第1章 JSP初步」→「JSP初步」，「一、Java基础」→「Java基础」 */
+const shortSec = s => String(s || '').replace(/^(第\s*[一二三四五六七八九十百\d]+\s*章[\s、.．:：-]*|[一二三四五六七八九十]+、)/, '');
+function wrongIds(){ return Object.keys(S.rec).filter(id => isWrong(id) && MAP[id]); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pool(){ return QS.filter(q => S.sec === 'ALL' || q.sec === S.sec); }
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  S.started = false; save();
+  document.getElementById('bar').style.display = 'none';
+  document.getElementById('topTitle').textContent = DATA.meta.title;
+  document.getElementById('pbarFill').style.width = '0%';
+
+  const total = QS.length;
+  const done  = QS.filter(q => isDone(q.id)).length;
+  const wrong = wrongIds().length;
+  const rate  = done ? Math.round(QS.filter(q => S.rec[q.id] && S.rec[q.id].ok).length / done * 100) : 0;
+
+  const chips = ['ALL'].concat(SECS).map(s =>
+    '<button class="chip' + (S.sec === s ? ' on' : '') + '" data-act="sec" data-v="' + esc(s) + '">'
+    + (s === 'ALL' ? '全部' : esc(shortSec(s))) + '</button>'
+  ).join('');
+
+  const secCount = pool().length;
+
+  document.getElementById('screen').innerHTML =
+    '<div class="card hero">'
+      + '<h1>' + esc(DATA.meta.title) + '</h1>'
+      + '<div class="muted" style="font-size:13px">来源：' + esc(DATA.meta.source) + ' · 共 ' + total + ' 题</div>'
+      + '<div class="stats">'
+        + '<div class="stat"><b>' + total + '</b><span>总题数</span></div>'
+        + '<div class="stat"><b>' + done + '</b><span>已做</span></div>'
+        + '<div class="stat"><b style="color:var(--bad)">' + wrong + '</b><span>错题</span></div>'
+        + '<div class="stat"><b style="color:var(--ok)">' + rate + '%</b><span>正确率</span></div>'
+      + '</div>'
+    + '</div>'
+    + '<div class="sec-label">选择范围</div>'
+    + '<div class="chips">' + chips + '</div>'
+    + '<div class="starters">'
+      + '<button class="btn primary wide" data-act="start" data-order="seq">顺序刷题 · ' + secCount + ' 题</button>'
+      + '<button class="btn soft wide" data-act="start" data-order="random">随机刷题 · ' + secCount + ' 题</button>'
+      + '<button class="btn wide" data-act="startwrong" ' + (wrong ? '' : 'disabled') + '>只刷错题' + (wrong ? ' · ' + wrong + ' 题' : '（暂无）') + '</button>'
+    + '</div>'
+    + '<div class="hint">' + esc(DATA.meta.note || '') + '<br>进度只保存在这台设备的浏览器里。</div>';
+}
+
+/* ---------- 开始 ---------- */
+function start(mode, order){
+  let list = mode === 'wrong' ? QS.filter(q => isWrong(q.id)) : pool();
+  S.mode = mode;
+  S.order = order || S.order;
+  if(S.order === 'random') list = shuffle(list);
+  S.list = list.map(q => q.id);
+  S.pos = 0;
+  S.picked = {};
+  S.shown = {};
+  S.started = true;
+  save();
+  render();
+}
+
+/* ---------- 题目页 ---------- */
+function renderQuiz(){
+  if(!S.started || !S.list.length){ renderHome(); return; }
+  if(S.pos >= S.list.length) S.pos = S.list.length - 1;
+  if(S.pos < 0) S.pos = 0;
+
+  const id = S.list[S.pos];
+  const q = MAP[id];
+  const total = S.list.length;
+  const done = S.list.filter(x => isDone(x)).length;
+  const picked = S.picked[id];
+  const shown = S.shown[id];
+  const rec = S.rec[id];
+
+  document.getElementById('topTitle').textContent = (S.pos + 1) + ' / ' + total;
+  document.getElementById('pbarFill').style.width = (done / total * 100).toFixed(1) + '%';
+
+  let body = '';
+  if(q.type === 'choice'){
+    body += '<div class="opts">';
+    q.opts.forEach(function(pair){
+      const k = pair[0], t = pair[1];
+      let cls = 'opt';
+      if(picked){
+        cls += ' locked';
+        if(k === q.ans) cls += ' right';
+        else if(k === picked) cls += ' wrong';
+      }
+      body += '<button class="' + cls + '" data-act="pick" data-k="' + k + '"><span class="k">' + k + '</span><span class="t">' + esc(t) + '</span></button>';
+    });
+    body += '</div>';
+
+    if(picked){
+      const ok = picked === q.ans;
+      body += '<div class="fb ' + (ok ? 'ok' : 'bad') + '">'
+        + (ok ? '✓ 回答正确' : '✗ 回答错误，正确答案是 ' + q.ans) + '</div>';
+    }
+  } else {
+    if(shown){
+      body += '<div class="ansbox"><div class="anshead">参考答案</div><div class="anstext">' + esc(q.ans) + '</div></div>';
+      body += '<div class="selfcheck">'
+        + '<button class="btn ' + (rec && rec.ok ? 'ok' : '') + '" data-act="mark" data-v="1">' + (rec && rec.ok ? '✓ 已标记：记住了' : '记住了') + '</button>'
+        + '<button class="btn ' + (rec && rec.ok === false ? 'bad' : '') + '" data-act="mark" data-v="0">' + (rec && rec.ok === false ? '✗ 已标记：没记住' : '没记住') + '</button>'
+        + '</div>';
+    }else{
+      body += '<button class="btn primary wide" style="margin-top:18px" data-act="show">先想一想，看参考答案</button>';
+    }
+  }
+
+  const showWhy = q.type === 'choice' ? !!picked : !!shown;
+  if(showWhy && q.why){
+    body += '<div class="explain"><div class="eh">解析</div>' + esc(q.why) + '</div>';
+  }
+  if(showWhy && q.note){
+    body += '<div class="explain"><div class="eh">答题提示</div>' + esc(q.note) + '</div>';
+  }
+
+  document.getElementById('screen').innerHTML =
+    '<div class="qhead">'
+      + '<span class="badge">' + (q.type === 'choice' ? '选择题' : '简答题') + '</span>'
+      + '<span class="badge plain">' + esc(shortSec(q.sec)) + '</span>'
+      + (q.tag ? '<span class="badge plain">' + esc(q.tag) + '</span>' : '')
+      + '<span class="spacer"></span>'
+      + (picked || shown ? '<button class="btn sm" data-act="redo">重做</button>' : '')
+    + '</div>'
+    + '<div class="card qbody">'
+      + '<div class="stem">' + esc(q.stem) + '</div>'
+      + (q.code ? '<pre class="code">' + esc(q.code) + '</pre>' : '')
+      + body
+    + '</div>';
+
+  document.getElementById('bar').style.display = 'block';
+  document.getElementById('barIn').innerHTML =
+    '<button class="btn" data-act="prev"' + (S.pos === 0 ? ' disabled' : '') + '>上一题</button>'
+    + '<button class="posbtn" data-act="grid">' + (S.pos + 1) + ' / ' + total + '</button>'
+    + '<button class="btn" data-act="next"' + (S.pos === total - 1 ? ' disabled' : '') + '>下一题</button>';
+}
+
+function render(){
+  if(S.started && S.list.length) renderQuiz(); else renderHome();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* ---------- 记录 ---------- */
+function markRec(id, ok){
+  const prev = S.rec[id] || { n: 0 };
+  S.rec[id] = { ok: ok, n: (prev.n || 0) + 1, ts: Date.now() };
+  save();
+}
+
+/* ---------- 题号面板 ---------- */
+function openGrid(){
+  const cells = S.list.map(function(id, i){
+    let cls = 'cell';
+    if(isWrong(id)) cls += ' bad';
+    else if(isDone(id)) cls += ' ok';
+    if(i === S.pos) cls += ' cur';
+    return '<button class="' + cls + '" data-act="jump" data-i="' + i + '">' + (i + 1) + '</button>';
+  }).join('');
+  document.getElementById('sheet').innerHTML =
+    '<h3>题目列表</h3><div class="muted" style="font-size:12.5px">共 ' + S.list.length + ' 题，点击跳转</div>'
+    + '<div class="grid">' + cells + '</div>'
+    + '<div class="legend">'
+      + '<span><i class="dot" style="background:var(--ok)"></i>答对</span>'
+      + '<span><i class="dot" style="background:var(--bad)"></i>答错 / 没记住</span>'
+      + '<span><i class="dot" style="background:var(--line)"></i>未做</span>'
+    + '</div>';
+  document.getElementById('mask').classList.add('on');
+}
+function closeGrid(){ document.getElementById('mask').classList.remove('on'); }
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click', function(ev){
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.getAttribute('data-act');
+
+  if(act === 'closegrid'){ closeGrid(); return; }
+  if(act === 'sec'){ S.sec = el.getAttribute('data-v'); save(); renderHome(); return; }
+  if(act === 'start'){ start('all', el.getAttribute('data-order')); return; }
+  if(act === 'startwrong'){ if(wrongIds().length) start('wrong', 'seq'); return; }
+  if(act === 'home'){ if(!S.started) return; S.started = false; save(); renderHome(); return; }
+  if(act === 'reset'){
+    if(confirm('清空全部刷题记录（含错题本）？此操作不可撤销。')){
+      const sec = S.sec; S = blankState(); S.sec = sec; save(); renderHome();
+    }
+    return;
+  }
+  if(act === 'grid'){ openGrid(); return; }
+  if(act === 'jump'){
+    S.pos = parseInt(el.getAttribute('data-i'), 10);
+    closeGrid(); save(); render();
+    return;
+  }
+  if(act === 'prev'){ if(S.pos > 0){ S.pos--; save(); render(); } return; }
+  if(act === 'next'){
+    if(S.pos < S.list.length - 1){ S.pos++; save(); render(); }
+    else { S.started = false; save(); renderHome(); }
+    return;
+  }
+  if(act === 'pick'){
+    const id = S.list[S.pos];
+    if(S.picked[id]) return;
+    const k = el.getAttribute('data-k');
+    S.picked[id] = k;
+    markRec(id, k === MAP[id].ans);
+    render();
+    return;
+  }
+  if(act === 'show'){
+    const id = S.list[S.pos];
+    S.shown[id] = true;
+    save(); render();
+    return;
+  }
+  if(act === 'mark'){
+    const id = S.list[S.pos];
+    markRec(id, el.getAttribute('data-v') === '1');
+    render();
+    return;
+  }
+  if(act === 'redo'){
+    const id = S.list[S.pos];
+    delete S.picked[id]; delete S.shown[id]; delete S.rec[id];
+    save(); render();
+    return;
+  }
+});
+document.getElementById('mask').addEventListener('click', function(ev){
+  if(ev.target === this) closeGrid();
+});
+
+/* 键盘：←/→ 翻页，1-4 选项 */
+document.addEventListener('keydown', function(ev){
+  if(!S.started) return;
+  if(ev.key === 'ArrowLeft'){ if(S.pos > 0){ S.pos--; save(); render(); } }
+  else if(ev.key === 'ArrowRight'){ if(S.pos < S.list.length - 1){ S.pos++; save(); render(); } }
+  else if(/^[1-4]$/.test(ev.key)){
+    const q = MAP[S.list[S.pos]];
+    if(q.type === 'choice' && !S.picked[q.id] && q.opts[+ev.key - 1]){
+      S.picked[q.id] = q.opts[+ev.key - 1][0];
+      markRec(q.id, S.picked[q.id] === q.ans);
+      render();
+    }
+  }
+});
+
+render();
+
+/* ---------- PWA：离线缓存 ----------
+   service worker 只在 http(s) 下可用，双击本地文件（file://）时静默跳过，
+   页面功能完全不受影响。 */
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){ /* 离线能力拿不到也不影响刷题 */ });
+  });
+}
+</script>
+</body>
+</html>
