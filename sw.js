@@ -1,16 +1,16 @@
 // 离线缓存：安装时把页面和图标存进 Cache Storage，
 // 之后断网、飞行模式下照样能打开。
-// 5754eb52 由 build.py 替换成本次构建的哈希：内容一变缓存名就变，
+// 下面这行缓存名里的哈希由 build.py 在构建时填入：内容一变缓存名就变，
 // 旧缓存在 activate 时被清掉，用户刷新就能拿到新版本。
-const CACHE = 'jsp-quiz-5754eb52';
+const CACHE = 'jsp-quiz-eef58128';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-512-maskable.png'
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png'
 ];
 
 self.addEventListener('install', function (e) {
